@@ -21,8 +21,8 @@ Each question comes with the assumption that the code follows until it is answer
    team do they go to at rollout, and how do they keep both sets of rights?
    **Assumed:** rollout makes one team per set of groups. A user with the
    groups "Support agents" and "BI" goes to the team "BI + Support agents",
-   which is linked to both groups. Nobody loses or gains rights; the cost is
-   teams that may not match the real org structure.
+   which is linked to both groups. Nobody loses or gains rights that come
+   from groups; the cost is teams that may not match the real org structure.
 8. Do staff users without groups, and inactive staff users, get a team at
    rollout?
    **Assumed:** staff without groups get no team. Inactive staff are moved
@@ -36,9 +36,15 @@ Each question comes with the assumption that the code follows until it is answer
   so it applies to admin forms, not to direct `Membership.objects.create()` calls.
 - A team with members cannot be deleted, only deactivated. A deactivated team
   gives no permissions; its memberships and its links to groups are kept.
-- Until direct group assignment is switched off, rights from directly
-  assigned groups and rights from the team add up, so nobody loses access in
-  between.
+- Groups and permissions assigned to a user directly give no rights, and the
+  staff form no longer shows them. The rows stay in the database, so going
+  back to Django's `ModelBackend` in the settings restores the old behaviour.
+- Rollout order: run `move_staff_to_teams` on the previous release, where
+  direct groups still work, then deploy this one. Nothing in the code enforces
+  the order. If this release is deployed first, every staff user has no rights
+  until the command runs.
+- Rights that a staff user holds as direct permissions, outside any group,
+  are not moved to a team and are lost at rollout.
 - Access to memberships does not use Django's model permissions: a superuser
   can do everything, a lead can add and remove members of their own team,
   everyone else has no access. A group therefore cannot give anyone the right

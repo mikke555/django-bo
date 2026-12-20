@@ -28,10 +28,7 @@ class UserAdmin(ViewLoggingMixin, BaseUserAdmin):
         (None, {"fields": ("email", "password")}),
         ("Personal info", {"fields": ("name",)}),
         ("Status", {"fields": ("is_active", "is_blocked")}),
-        (
-            "Permissions",
-            {"fields": ("is_staff", "is_superuser", "groups", "user_permissions")},
-        ),
+        ("Permissions", {"fields": ("is_staff", "is_superuser")}),
         ("Important dates", {"fields": ("last_login", "created_at")}),
     )
     add_fieldsets = (

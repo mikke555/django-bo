@@ -1,5 +1,19 @@
-from django.contrib.auth.backends import BaseBackend
+from django.contrib.auth.backends import BaseBackend, ModelBackend
 from django.contrib.auth.models import Permission
+
+
+class LoginBackend(ModelBackend):
+    """Django's backend without its permissions: it only signs users in.
+
+    Groups and permissions assigned to a user directly give nothing, so the
+    team is the only source of rights. Superusers still pass every check.
+    """
+
+    def get_user_permissions(self, user_obj, obj=None):
+        return set()
+
+    def get_group_permissions(self, user_obj, obj=None):
+        return set()
 
 
 class TeamBackend(BaseBackend):

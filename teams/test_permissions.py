@@ -67,3 +67,22 @@ def test_inactive_user_has_no_permissions(member):
 def test_member_sees_only_apps_of_their_permissions(member):
     assert member.has_module_perms("users")
     assert not member.has_module_perms("teams")
+
+
+def test_directly_assigned_group_gives_nothing(staff):
+    staff.groups.add(make_group("BI", "export_customer"))
+
+    assert not reload(staff).has_perm("users.export_customer")
+
+
+def test_directly_assigned_permission_gives_nothing(staff):
+    staff.user_permissions.add(Permission.objects.get(codename="export_customer"))
+
+    assert not reload(staff).has_perm("users.export_customer")
+
+
+def test_superuser_keeps_full_access():
+    admin = User.objects.create_superuser("admin@example.com")
+
+    assert admin.has_perm("users.export_customer")
+    assert admin.has_module_perms("teams")

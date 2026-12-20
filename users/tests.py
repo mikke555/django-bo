@@ -6,6 +6,8 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Group, Permission
 from django.urls import reverse
 
+from teams.models import Membership, Team
+
 from .models import User
 
 pytestmark = pytest.mark.django_db
@@ -15,7 +17,6 @@ USER_LIST = reverse("admin:users_user_changelist")
 
 # --- helpers ---
 def make_staff(email, *codenames):
-    """Current setup: a superuser assigns groups directly to each staff user"""
     user = User.objects.create_user(email, is_staff=True)
     group = Group.objects.create(name=f"group for {email}")
     group.permissions.set(
@@ -23,7 +24,9 @@ def make_staff(email, *codenames):
             content_type__app_label="users", codename__in=codenames
         )
     )
-    user.groups.add(group)
+    team = Team.objects.create(name=f"team for {email}")
+    team.groups.add(group)
+    Membership.objects.create(user=user, team=team)
     return user
 
 

@@ -1,6 +1,6 @@
 import pytest
 from django.contrib.admin.models import CHANGE, LogEntry
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.urls import reverse
 
 from core.audit import VIEW
@@ -28,7 +28,11 @@ def staff(client):
 
 
 def test_opening_a_page_is_logged_as_view(client, staff, customer):
-    staff.user_permissions.add(Permission.objects.get(codename="view_user"))
+    group = Group.objects.create(name="Viewers")
+    group.permissions.add(Permission.objects.get(codename="view_user"))
+    team = Team.objects.create(name="Support")
+    team.groups.add(group)
+    Membership.objects.create(user=staff, team=team)
 
     client.get(user_page(customer))
 
