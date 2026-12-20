@@ -36,6 +36,12 @@ Each question comes with the assumption that the code follows until it is answer
   can do everything, a lead can add and remove members of their own team,
   everyone else has no access. A group therefore cannot give anyone the right
   to set the lead mark.
+- The team history records joining a team, leaving it and moving between
+  teams, with who made the change. Setting or removing the lead mark is not
+  recorded there.
+- Anyone who can open a staff user's page sees that user's team history.
+- The history stores team names as text, so a line stays true after a team is
+  renamed.
 
 ## Technical notes
 
@@ -46,3 +52,6 @@ Each question comes with the assumption that the code follows until it is answer
 - The user picker on the membership form lists staff users only. A partial
   index on `email` for rows with `is_staff` set keeps that query off the full
   user table. PostgreSQL and SQLite support partial indexes; MySQL does not.
+- Memberships are saved and deleted through `teams/services.py`, which writes
+  the history line in the same transaction. Code that calls
+  `Membership.objects.create()` or `.delete()` directly skips the history.

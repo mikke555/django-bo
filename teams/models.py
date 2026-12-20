@@ -37,3 +37,30 @@ class Membership(models.Model):
     def clean(self):
         if self.user_id and not self.user.is_staff:
             raise ValidationError("Only staff users can be team members.")
+
+
+class TeamTransition(models.Model):
+    """One line of a staff user's team history. Lines are only ever added."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="team_transitions",
+    )
+    # Team names are stored as text, so a line stays true after a team is
+    # renamed. An empty name means "no team".
+    from_team = models.CharField(max_length=100, blank=True)
+    to_team = models.CharField(max_length=100, blank=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+
+    def __str__(self):
+        return f"{self.user}: {self.from_team or '-'} -> {self.to_team or '-'}"

@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 
-from .models import Membership, Team
+from . import services
+from .models import Membership, Team, TeamTransition
 
 
 @admin.register(Team)
@@ -81,4 +82,37 @@ class MembershipAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         if not request.user.is_superuser:
             obj.team = get_lead_team(request)
-        super().save_model(request, obj, form, change)
+        services.save_membership(obj, changed_by=request.user)
+
+    def delete_model(self, request, obj):
+        services.delete_membership(obj, changed_by=request.user)
+
+    def delete_queryset(self, request, queryset):
+        for membership in queryset:
+            services.delete_membership(membership, changed_by=request.user)
+
+
+class TeamTransitionInline(admin.TabularInline):
+    """Read-only team history, shown on a staff user's page."""
+
+    model = TeamTransition
+    fk_name = "user"
+    fields = ("created_at", "from_team", "to_team", "changed_by")
+    readonly_fields = fields
+    extra = 0
+    verbose_name_plural = "Team history"
+
+    def has_view_permission(self, request, obj=None):
+        return True
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("changed_by")

@@ -129,7 +129,7 @@ def test_lead_of_inactive_team_has_no_access(client, lead, team):
 
 
 def test_superuser_sets_lead_mark(client, member, team):
-    client.force_login(User.objects.create_superuser("admin@example.com", "pw"))
+    client.force_login(User.objects.create_superuser("admin@example.com"))
 
     client.post(
         change_url(member.membership),

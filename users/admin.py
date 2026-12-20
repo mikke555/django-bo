@@ -4,6 +4,8 @@ from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.http import HttpResponse
 
+from teams.admin import TeamTransitionInline
+
 from .models import User
 
 
@@ -42,6 +44,11 @@ class UserAdmin(BaseUserAdmin):
     )
     readonly_fields = ("last_login", "created_at", "is_blocked")
     actions = ("block_customers", "unblock_customers", "export_customers")
+
+    def get_inlines(self, request, obj):
+        if obj is not None and obj.is_staff:
+            return (TeamTransitionInline,)
+        return ()
 
     def has_block_permission(self, request):
         return request.user.has_perm("users.block_customer")
