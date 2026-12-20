@@ -1,0 +1,48 @@
+## Open questions
+
+Each question comes with the assumption that the code follows until it is answered.
+
+1. Can a team have several leads? Can it have none?
+   **Assumed:** any number, including none.
+2. Can a superuser be a member of a team?
+   **Assumed:** yes. It does not change their rights.
+3. What happens to a membership when a user loses `is_staff` or `is_active`?
+   **Assumed:** the membership stays. An inactive user has no rights. A user
+   without `is_staff` still gets the team's permissions but cannot sign in to
+   the admin.
+4. Can a lead remove themselves or another lead from the team?
+   **Assumed:** no. Only a superuser removes a membership with the lead mark.
+5. Can a lead take a member from another team?
+   **Assumed:** no. A lead adds only staff who have no team; moving someone
+   takes a superuser.
+6. Should a lead still manage members while their team is deactivated?
+   **Assumed:** no.
+7. A staff user who has several groups today can be in only one team. Which
+   team do they go to at rollout, and how do they keep both sets of rights?
+   **Assumed:** not decided yet.
+8. Do staff users without groups, and inactive staff users, get a team at
+   rollout?
+   **Assumed:** not decided yet.
+
+## Other decisions
+
+- Only staff users can be team members. `Membership.clean()` checks the rule,
+  so it applies to admin forms, not to direct `Membership.objects.create()` calls.
+- A team with members cannot be deleted, only deactivated. A deactivated team
+  gives no permissions; its memberships and its links to groups are kept.
+- Until staff are moved to teams, rights from directly assigned groups and
+  rights from the team add up, so nobody loses access in between.
+- Access to memberships does not use Django's model permissions: a superuser
+  can do everything, a lead can add and remove members of their own team,
+  everyone else has no access. A group therefore cannot give anyone the right
+  to set the lead mark.
+
+## Technical notes
+
+- Team permissions are read with one query per HTTP request and kept on the
+  user object, the same way Django's `ModelBackend` does it. A change of team,
+  groups or team status takes effect on the user's next request.
+- Per-object permissions are not supported, same as in `ModelBackend`.
+- The user picker on the membership form lists staff users only. A partial
+  index on `email` for rows with `is_staff` set keeps that query off the full
+  user table. PostgreSQL and SQLite support partial indexes; MySQL does not.
