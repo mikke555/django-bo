@@ -19,10 +19,14 @@ Each question comes with the assumption that the code follows until it is answer
    **Assumed:** no.
 7. A staff user who has several groups today can be in only one team. Which
    team do they go to at rollout, and how do they keep both sets of rights?
-   **Assumed:** not decided yet.
+   **Assumed:** rollout makes one team per set of groups. A user with the
+   groups "Support agents" and "BI" goes to the team "BI + Support agents",
+   which is linked to both groups. Nobody loses or gains rights; the cost is
+   teams that may not match the real org structure.
 8. Do staff users without groups, and inactive staff users, get a team at
    rollout?
-   **Assumed:** not decided yet.
+   **Assumed:** staff without groups get no team. Inactive staff are moved
+   like everyone else.
 9. Should every repeated view of the same page be logged?
    **Assumed:** yes, each one.
 
@@ -32,8 +36,9 @@ Each question comes with the assumption that the code follows until it is answer
   so it applies to admin forms, not to direct `Membership.objects.create()` calls.
 - A team with members cannot be deleted, only deactivated. A deactivated team
   gives no permissions; its memberships and its links to groups are kept.
-- Until staff are moved to teams, rights from directly assigned groups and
-  rights from the team add up, so nobody loses access in between.
+- Until direct group assignment is switched off, rights from directly
+  assigned groups and rights from the team add up, so nobody loses access in
+  between.
 - Access to memberships does not use Django's model permissions: a superuser
   can do everything, a lead can add and remove members of their own team,
   everyone else has no access. A group therefore cannot give anyone the right
@@ -70,6 +75,13 @@ Each question comes with the assumption that the code follows until it is answer
   the history line in the same transaction. Code that calls
   `Membership.objects.create()` or `.delete()` directly skips the history, and
   that user's later actions then get a wrong team label in the action history.
+- The rollout command `move_staff_to_teams` names a team after its groups,
+  joined with " + ". A team name holds 100 characters and a group name up to
+  150, and the command does not check the length: SQLite saves a longer name,
+  PostgreSQL raises an error and the whole run is rolled back.
+- If a team with that name already exists, the rollout command uses it as it
+  is. An inactive team then gives the moved user no rights, and people already
+  in the team get the groups the command links to it.
 - `teams/templates/admin/object_history.html` is a copy of Django's template
   with the team added. Compare it with the original when upgrading Django.
 - Every opened object page adds one row to the admin log. At real volume the
