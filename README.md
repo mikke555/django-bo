@@ -1,6 +1,6 @@
 # Django back-office
 
-A Django admin where staff users get their permissions through teams.
+A Django admin with team-based permissions.
 Built with Django 5.2 (LTS) and PostgreSQL on Python 3.14.
 
 The design is described in [docs/design.md](docs/design.md), open questions

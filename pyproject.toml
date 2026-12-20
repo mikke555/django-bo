@@ -1,7 +1,7 @@
 [project]
 name = "django-bo"
 version = "0.1.0"
-description = "Django back-office with team-based permission system"
+description = "Django back-office with team-based permissions"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
