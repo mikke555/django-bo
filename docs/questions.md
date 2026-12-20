@@ -23,6 +23,8 @@ Each question comes with the assumption that the code follows until it is answer
 8. Do staff users without groups, and inactive staff users, get a team at
    rollout?
    **Assumed:** not decided yet.
+9. Should every repeated view of the same page be logged?
+   **Assumed:** yes, each one.
 
 ## Other decisions
 
@@ -47,6 +49,13 @@ Each question comes with the assumption that the code follows until it is answer
   the action. Actions taken before the user had a team show no team.
 - The list of all admin actions is open to superusers only. The history page
   of a single object shows the team to anyone who can open that page.
+- Opening an object's page is logged with its own action type, "View",
+  alongside Django's addition, change and deletion. A refused page (403) is
+  not logged.
+- Opening a list page is not logged: a list has no single object to attach
+  the entry to.
+- Exporting a customer is logged as a change with the message "Exported
+  customer data", not as a view.
 
 ## Technical notes
 
@@ -63,3 +72,9 @@ Each question comes with the assumption that the code follows until it is answer
   that user's later actions then get a wrong team label in the action history.
 - `teams/templates/admin/object_history.html` is a copy of Django's template
   with the team added. Compare it with the original when upgrading Django.
+- Every opened object page adds one row to the admin log. At real volume the
+  log will need a retention rule or partitioning.
+- `ViewLoggingMixin` switches view logging on per admin class. Users, teams
+  and memberships have it; Django's own group pages do not.
+- The action filter in the list of admin actions offers Django's three types
+  only; views are shown in the list but cannot be filtered yet.

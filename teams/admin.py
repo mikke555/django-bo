@@ -2,13 +2,15 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 
+from core.audit import VIEW, ViewLoggingMixin
+
 from . import services
 from .history import with_acting_team
 from .models import Membership, Team, TeamTransition
 
 
 @admin.register(Team)
-class TeamAdmin(admin.ModelAdmin):
+class TeamAdmin(ViewLoggingMixin, admin.ModelAdmin):
     list_display = ("name", "is_active", "created_at")
     list_filter = ("is_active",)
     search_fields = ("name",)
@@ -26,7 +28,7 @@ def get_lead_team(request):
 
 
 @admin.register(Membership)
-class MembershipAdmin(admin.ModelAdmin):
+class MembershipAdmin(ViewLoggingMixin, admin.ModelAdmin):
     """
     Superusers manage all memberships, a lead only their own team.
     Model permissions from groups are ignored.
@@ -129,7 +131,7 @@ class ActionLogAdmin(admin.ModelAdmin):
         "action_time",
         "user",
         "team",
-        "action_flag",
+        "action",
         "content_type",
         "object_repr",
         "get_change_message",
@@ -145,6 +147,12 @@ class ActionLogAdmin(admin.ModelAdmin):
     @admin.display(description="Team")
     def team(self, entry):
         return entry.team_name or "-"
+
+    @admin.display(description="Action", ordering="action_flag")
+    def action(self, entry):
+        if entry.action_flag == VIEW:
+            return "View"
+        return entry.get_action_flag_display()
 
     def has_module_permission(self, request):
         return request.user.is_superuser

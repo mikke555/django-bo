@@ -4,13 +4,14 @@ from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.http import HttpResponse
 
+from core.audit import ViewLoggingMixin
 from teams.admin import TeamTransitionInline
 
 from .models import User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(ViewLoggingMixin, BaseUserAdmin):
     search_fields = ("email",)
     ordering = ("email",)
     list_filter = ("is_superuser", "is_staff", "is_active", "is_blocked")
