@@ -3,8 +3,8 @@
 A Django admin where staff users get their permissions through teams.
 Built with Django 5.2 (LTS) and PostgreSQL on Python 3.14.
 
-Assumptions, open questions and technical notes are in
-[docs/questions.md](docs/questions.md).
+The design is described in [docs/design.md](docs/design.md), open questions
+and assumptions in [docs/questions.md](docs/questions.md).
 
 ## Requirements
 
@@ -54,4 +54,13 @@ Tests need PostgreSQL running; pytest-django creates a separate test database.
 
 ```bash
 uv run pytest
+```
+
+## Development
+
+Format and lint:
+
+```bash
+uv run ruff format
+uv run ruff check
 ```

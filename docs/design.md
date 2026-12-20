@@ -30,7 +30,7 @@ members lose associated rights but retain the membership.
 
 Team names are saved as text, so renaming a team does not change old records.
 
-**Logging.** Opening an object's page is logged as a "View" action. A refused page (403) goes to stderr as one line. Three
+**Logging.** Opening an object's page is logged as a "View" action. A refused page (403) goes to stderr. Three
 management commands export the log by staff user, by object and by period, as
 JSON or CSV.
 
@@ -59,7 +59,9 @@ AUTHENTICATION_BACKENDS = [
 ]
 ```
 
-Direct groups are never deleted, so they work again as before.
+Direct groups are never deleted, so they work again as before. To edit them in the
+admin again, also restore the `groups` and `user_permissions` fields in
+`users/admin.py`.
 
 ## What could go wrong
 
@@ -75,7 +77,7 @@ Direct groups are never deleted, so they work again as before.
 ## Notes
 
 - Only staff users can be team members. The rule is checked by application code, not by the database.
-- A partial index on `email` for staff rows prevents full table scan.
+- A partial index on `email` for staff rows should prevent a full table scan once the user table is large enough.
 - A team with members cannot be deleted, only deactivated.
 - The list of all admin actions is open to superusers only.
 - The team history does not record setting or removing the lead mark.
