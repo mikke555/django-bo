@@ -86,7 +86,7 @@ Each question comes with the assumption that the code follows until it is answer
   that user's later actions then get a wrong team label in the action history.
 - The rollout command `move_staff_to_teams` names a team after its groups,
   joined with " + ". A team name holds 100 characters and a group name up to
-  150, and the command does not check the length: SQLite saves a longer name,
+  150, and the command does not check the length: with a longer name
   PostgreSQL raises an error and the whole run is rolled back.
 - If a team with that name already exists, the rollout command uses it as it
   is. An inactive team then gives the moved user no rights, and people already
