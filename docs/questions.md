@@ -103,3 +103,9 @@ Each question comes with the assumption that the code follows until it is answer
   in `LOGGING`. The same logger also reports missing pages (404) and server
   errors (500). An action hidden from a user who lacks the permission is not
   a 403 and is not reported.
+- The three export commands write to stdout; redirect it to get a file. JSON
+  output is JSON Lines, one object per line, so a large log is written row by
+  row and never held in memory.
+- `export_history` takes two dates and includes both days, in the server time
+  zone (UTC). Django's log table has no index on the action time, so at real
+  volume this export reads the whole table.
