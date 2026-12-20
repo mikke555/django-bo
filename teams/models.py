@@ -7,6 +7,7 @@ class Team(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    groups = models.ManyToManyField("auth.Group", blank=True, related_name="teams")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
