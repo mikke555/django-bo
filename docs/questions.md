@@ -29,6 +29,9 @@ Each question comes with the assumption that the code follows until it is answer
    like everyone else.
 9. Should every repeated view of the same page be logged?
    **Assumed:** yes, each one.
+10. What counts as an "error in access" that must go to stderr?
+    **Assumed:** a refused page (HTTP 403). The line is Django's own and
+    names the page, not the user.
 
 ## Other decisions
 
@@ -96,3 +99,7 @@ Each question comes with the assumption that the code follows until it is answer
   and memberships have it; Django's own group pages do not.
 - The action filter in the list of admin actions offers Django's three types
   only; views are shown in the list but cannot be filtered yet.
+- Refused pages go to stderr through Django's `django.request` logger, set up
+  in `LOGGING`. The same logger also reports missing pages (404) and server
+  errors (500). An action hidden from a user who lacks the permission is not
+  a 403 and is not reported.

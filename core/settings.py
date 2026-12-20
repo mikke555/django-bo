@@ -129,3 +129,16 @@ AUTHENTICATION_BACKENDS = [
     "teams.backends.LoginBackend",
     "teams.backends.TeamBackend",
 ]
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"stderr": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "django.request": {
+            "handlers": ["stderr"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
