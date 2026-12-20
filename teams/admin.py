@@ -1,7 +1,9 @@
 from django.contrib import admin
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 
 from . import services
+from .history import with_acting_team
 from .models import Membership, Team, TeamTransition
 
 
@@ -116,3 +118,45 @@ class TeamTransitionInline(admin.TabularInline):
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("changed_by")
+
+
+@admin.register(LogEntry)
+class ActionLogAdmin(admin.ModelAdmin):
+    """Every admin action with the acting user's team at that moment.
+    Read-only, superusers only."""
+
+    list_display = (
+        "action_time",
+        "user",
+        "team",
+        "action_flag",
+        "content_type",
+        "object_repr",
+        "get_change_message",
+    )
+    list_display_links = None
+    list_filter = ("action_flag",)
+    list_select_related = ("user", "content_type")
+    search_fields = ("user__email", "object_repr")
+
+    def get_queryset(self, request):
+        return with_acting_team(super().get_queryset(request))
+
+    @admin.display(description="Team")
+    def team(self, entry):
+        return entry.team_name or "-"
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

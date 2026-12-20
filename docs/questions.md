@@ -37,11 +37,16 @@ Each question comes with the assumption that the code follows until it is answer
   everyone else has no access. A group therefore cannot give anyone the right
   to set the lead mark.
 - The team history records joining a team, leaving it and moving between
-  teams, with who made the change. Setting or removing the lead mark is not
-  recorded there.
+  teams, and who made each change. It does not record setting or removing the
+  lead mark.
 - Anyone who can open a staff user's page sees that user's team history.
 - The history stores team names as text, so a line stays true after a team is
   renamed.
+- The team shown next to a staff email in the action history is looked up in
+  the team history: it is the last line for that user at or before the time of
+  the action. Actions taken before the user had a team show no team.
+- The list of all admin actions is open to superusers only. The history page
+  of a single object shows the team to anyone who can open that page.
 
 ## Technical notes
 
@@ -54,4 +59,7 @@ Each question comes with the assumption that the code follows until it is answer
   user table. PostgreSQL and SQLite support partial indexes; MySQL does not.
 - Memberships are saved and deleted through `teams/services.py`, which writes
   the history line in the same transaction. Code that calls
-  `Membership.objects.create()` or `.delete()` directly skips the history.
+  `Membership.objects.create()` or `.delete()` directly skips the history, and
+  that user's later actions then get a wrong team label in the action history.
+- `teams/templates/admin/object_history.html` is a copy of Django's template
+  with the team added. Compare it with the original when upgrading Django.
