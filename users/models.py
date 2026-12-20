@@ -44,3 +44,11 @@ class User(AbstractBaseUser, PermissionsMixin):
             ("unblock_customer", "Can unblock customer"),
             ("export_customer", "Can export customer data"),
         )
+        indexes = (
+            # Partial index: staff rows only
+            models.Index(
+                fields=["email"],
+                condition=models.Q(is_staff=True),
+                name="user_staff_email",
+            ),
+        )
