@@ -18,6 +18,8 @@ class TeamAdmin(ViewLoggingMixin, admin.ModelAdmin):
 
 
 def get_lead_team(request):
+    if not request.user.is_authenticated:
+        return None
     # Asked several times per page, so the answer is kept on the request
     if not hasattr(request, "_lead_team"):
         membership = Membership.objects.filter(

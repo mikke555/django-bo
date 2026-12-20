@@ -138,3 +138,7 @@ def test_superuser_sets_lead_mark(client, member, team):
 
     member.membership.refresh_from_db()
     assert member.membership.is_lead
+
+
+def test_login_page_opens_for_anonymous_user(client):
+    assert client.get(reverse("admin:login")).status_code == 200
